@@ -1,0 +1,21 @@
+{
+  "name": "battlezone",
+  "version": "1.0.0",
+  "description": "BattleZone - Real-time 2D top-down multiplayer shooting game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js && node --check server/mapGenerator.js && node --check server/collision.js && node --check server/pathfinding.js && node --check server/weaponSystem.js && node --check server/playerSystem.js && node --check server/botAI.js && node --check server/aiService.js && node --check server/engine.js && node --check server/matchManager.js && node --check server/remoteController.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "openai": "^7.71.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  }
+}

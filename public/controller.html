@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BATTLEZONE // Wireless Phone Controller</title>
+  <style>
+    :root {
+      --bg: #0b0d0f;
+      --panel: #14191e;
+      --border: #2c343d;
+      --olive: #687d52;
+      --orange: #e86a24;
+      --text: #e6eaee;
+      --dim: #8a95a0;
+      --font-mono: "Consolas", "Cascadia Code", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ctrl-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--orange);
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      font-size: 0.9rem;
+    }
+
+    .brand span { color: var(--orange); }
+
+    .pair-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #codeInput {
+      width: 88px;
+      padding: 6px 6px;
+      background: #0a0c0e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: center;
+      touch-action: auto;
+      user-select: text;
+    }
+
+    .btn {
+      padding: 7px 10px;
+      background: #1a2026;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--orange);
+      border-color: #ff975c;
+      color: #0b0d0f;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+
+    .status-pill.paired {
+      border-color: var(--olive);
+      color: #a9c78b;
+    }
+
+    .status-pill.error {
+      border-color: #d93b3b;
+      color: #ff8585;
+    }
+
+    .pad-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .joy-zone {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: rgba(20, 25, 30, 0.9);
+      border: 2px solid var(--olive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .joy-knob {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(133, 161, 103, 0.38);
+      border: 2px solid #a8c787;
+      pointer-events: none;
+    }
+
+    .right-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .right-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(64px, 78px));
+      gap: 6px;
+    }
+
+    .pad-btn {
+      min-height: 44px;
+      padding: 6px 4px;
+      background: rgba(20, 25, 30, 0.92);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      touch-action: none;
+    }
+
+    .pad-btn.active {
+      border-color: var(--orange);
+      background: rgba(232, 106, 36, 0.28);
+      color: #ffffff;
+    }
+
+    .aim-fire-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .aim-fire-stick {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      border: 2px solid var(--orange);
+      background: rgba(232, 106, 36, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .aim-fire-stick.active {
+      background: rgba(232, 106, 36, 0.3);
+      box-shadow: 0 0 20px rgba(232, 106, 36, 0.35);
+    }
+
+    .aim-fire-knob {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(232, 106, 36, 0.42);
+      border: 2px solid #ff9d66;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.66rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="ctrl-shell">
+    <header class="top-bar">
+      <div class="brand">BATTLE<span>ZONE</span> PAD</div>
+      <div id="pairStatus" class="status-pill">DISCONNECTED</div>
+      <div class="pair-row">
+        <input id="codeInput" type="text" maxlength="6" placeholder="CODE" autocomplete="off" />
+        <button type="button" id="pairBtn" class="btn primary">PAIR</button>
+        <button type="button" id="pauseBtn" class="btn">PAUSE</button>
+      </div>
+    </header>
+
+    <main class="pad-area">
+      <div id="remoteJoyZone" class="joy-zone" aria-label="Movement Joystick">
+        <div id="remoteJoyKnob" class="joy-knob"></div>
+      </div>
+
+      <div class="right-cluster">
+        <div class="right-btn-grid">
+          <button type="button" id="remoteSprintBtn" class="pad-btn">SPRINT</button>
+          <button type="button" id="remoteReloadBtn" class="pad-btn">RELOAD</button>
+          <button type="button" id="remoteRifleBtn" class="pad-btn">[1] RIFLE</button>
+          <button type="button" id="remotePistolBtn" class="pad-btn">[2] PISTOL</button>
+          <button type="button" id="remoteMissileBtn" class="pad-btn">[3] MISSILE</button>
+        </div>
+
+        <div class="aim-fire-row">
+          <div id="remoteFirePad" class="aim-fire-stick" aria-label="Twin-Stick Aim and Fire">
+            <div id="remoteAimKnob" class="aim-fire-knob">AIM<br/>FIRE</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="hint">LEFT STICK: MOVE // RIGHT STICK: DRAG TO AIM &amp; FIRE // UNLIMITED AMMO</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="js/controller.js"></script>
+</body>
+</html>
